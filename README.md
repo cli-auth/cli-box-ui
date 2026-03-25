@@ -1,73 +1,69 @@
 # cli-box-ui
 
-This template should help get you started developing with Vue 3 in Vite.
+Browser admin console for `cli-box-server`.
 
-## Recommended IDE Setup
+## Development
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
-
-## Recommended Browser Setup
-
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
-
-## Type Support for `.vue` Imports in TS
-
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
-
-## Customize configuration
-
-See [Vite Configuration Reference](https://vite.dev/config/).
-
-## Project Setup
+Install dependencies:
 
 ```sh
-pnpm install
+vp install
 ```
 
-### Compile and Hot-Reload for Development
+Start the Echo backend from the sibling repo:
 
 ```sh
-pnpm dev
+cd ../cli-box
+go run ./cmd/cli-box-server serve
 ```
 
-### Type-Check, Compile and Minify for Production
+Start the UI dev server:
 
 ```sh
-pnpm build
+vp dev
 ```
 
-### Run Unit Tests with [Vitest](https://vitest.dev/)
+The Vite dev server proxies `/api` to `http://127.0.0.1:9080`, so the browser UI can talk to the Echo admin API without extra local setup.
+
+## Validation
+
+Run formatting, linting, and type-checks:
 
 ```sh
-pnpm test:unit
+vp check
 ```
 
-### Run End-to-End Tests with [Playwright](https://playwright.dev)
+Run unit tests:
 
 ```sh
-# Install browsers for the first run
-npx playwright install
-
-# When testing on CI, must build the project first
-pnpm build
-
-# Runs the end-to-end tests
-pnpm test:e2e
-# Runs the tests only on Chromium
-pnpm test:e2e --project=chromium
-# Runs the tests of a specific file
-pnpm test:e2e tests/example.spec.ts
-# Runs the tests in debug mode
-pnpm test:e2e --debug
+vp test
 ```
 
-### Lint with [ESLint](https://eslint.org/)
+Run Playwright e2e tests:
 
 ```sh
-pnpm lint
+playwright test
 ```
+
+## Production Build
+
+Build the static admin UI:
+
+```sh
+vp build
+```
+
+`cli-box-server` can embed the built UI at build time from the sibling repo. From `../cli-box`:
+
+```sh
+make build-server-with-ui
+```
+
+That target:
+
+- runs `vp build` in `../cli-box-ui`
+- copies the generated files into the server embed directory
+- builds `bin/cli-box-server`
+- cleans the copied UI files from the working tree afterwards
+
+The normal `go build` or `make build` path still builds the server without embedded UI assets. In that case the Echo admin API is available, but the browser UI is not embedded into the binary.
